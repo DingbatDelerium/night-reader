@@ -224,6 +224,23 @@ let layer='all', showEmbers=false, query='';
 const save = () => { try { localStorage.setItem('nrl-embers',JSON.stringify([...embers])); } catch(e) {} };
 const esc  = s => (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
+// Readers type on an ordinary keyboard, but the lexicon is written with
+// typographic punctuation: "Love’s Resonant Core", “Harmonic Inversion”,
+// em dashes, ellipses. Folding both the text and the query to plain ASCII lets
+// love's find Love’s and "harmonic inversion" find “Harmonic Inversion”.
+const fold = s => (s||'').toLowerCase()
+  .normalize('NFD').replace(/\p{Diacritic}/gu,'')
+  .replace(/[\u2018\u2019\u201b\u2032\u02bc]/g,"'")
+  .replace(/[\u201c\u201d\u201f\u2033]/g,'"')
+  .replace(/[\u2010-\u2015\u2212]/g,'-')
+  .replace(/\u2026/g,'...')
+  .replace(/[\u00a0\u2000-\u200a\u202f\u205f\u3000]/g,' ');
+
+// Folded once at startup rather than on every keystroke. Newlines are kept as
+// separators so a search can't match across the gap between two fields.
+const searchText = new Map(ENTRIES.map(e =>
+  [e, fold(`${e.title||''}\n${e.definition||''}\n${e.body||''}`)]));
+
 function layerName(l){ return {bridge:'Bridge',field:'Field',scroll:'Scroll'}[l]||l; }
 function colBadge(e){
   if(e.collection==='shadow')       return '<span class="badge shadow-badge">Shadow</span>';
@@ -260,14 +277,13 @@ function pool(){
   let list=ENTRIES;
   if(showEmbers) list=list.filter(e=>embers.has(String(e.number)));
   if(layer!=='all') list=list.filter(e=>e.layer===layer);
-  if(query){ const q=query.toLowerCase();
+  if(query){ const q=fold(query);
     // Every card shows its "#number", so a bare number (or "#999") should
     // find that entry. Matched exactly, to keep "1" from pulling in #100 etc.
     const num=/^#?\d+$/.test(q) ? q.replace('#','') : null;
     list=list.filter(e=>
     (num!==null&&String(e.number)===num)||
-    (e.title||'').toLowerCase().includes(q)||(e.body||'').toLowerCase().includes(q)||
-    (e.definition||'').toLowerCase().includes(q)); }
+    (searchText.get(e)||'').includes(q)); }
   return list;
 }
 
