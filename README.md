@@ -27,7 +27,10 @@ loaded once, via the included service worker.
 ## Using the app
 
 - **Tabs** (All / Bridge / Field / Scroll) filter entries by layer.
-- **Search** filters by title, body, or definition text.
+- **Search** filters by title, body, or definition text, or by entry
+  number. Typographic punctuation is matched by its plain-keyboard
+  equivalent, so `love's` finds "Love’s Resonant Core" and `"harmonic
+  inversion"` finds “Harmonic Inversion”.
 - **Ember button** (☾ / ☽) on each entry saves it to your personal
   "Pocket Embers" list, stored in your browser's local storage.
 - **Random** opens a "Spotlight" view showing one entry at a time from
