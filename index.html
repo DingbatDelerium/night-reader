@@ -292,14 +292,23 @@ function render(){
   const c=document.getElementById('cards'), em=document.getElementById('empty');
   if(!list.length){
     c.innerHTML='';
-    em.textContent = showEmbers
-      ? 'No embers kindled yet — tap ☾ on an entry to keep it here.'
-      : 'No entries found in this resonance field.';
+    // A search can empty the Pocket Embers view while embers are still kept.
+    // Saying "none kindled yet" there reads like the embers were lost, so only
+    // say that when there genuinely are none.
+    em.textContent = !showEmbers
+      ? 'No entries found in this resonance field.'
+      : (query && embers.size)
+        ? 'No kindled embers match that search.'
+        : 'No embers kindled yet — tap ☾ on an entry to keep it here.';
     em.style.display='block';
   }
   else { em.style.display='none'; c.innerHTML=list.map(cardHtml).join(''); }
-  const lbl = showEmbers?`${list.length} ember${list.length!==1?'s':''} kindled`
-                        :`${list.length} of ${ENTRIES.length} entries`;
+  // While searching embers, count against how many are kindled, not against the
+  // matches — otherwise a search with no hits reports "0 embers kindled".
+  const lbl = showEmbers
+    ? (query ? `${list.length} of ${embers.size} ember${embers.size!==1?'s':''}`
+             : `${list.length} ember${list.length!==1?'s':''} kindled`)
+    : `${list.length} of ${ENTRIES.length} entries`;
   document.getElementById('entry-count').textContent=lbl;
 }
 
