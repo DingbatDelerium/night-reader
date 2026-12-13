@@ -353,10 +353,25 @@ document.getElementById('search').addEventListener('input',e=>{ query=e.target.v
 // Ember clicks in list
 document.getElementById('cards').addEventListener('click',e=>{
   const btn=e.target.closest('.ember-btn'); if(!btn) return;
-  const num=btn.dataset.num, lit=toggleEmber(num); save();
+  const num=btn.dataset.num;
+  // In Pocket Embers the card is about to vanish from the list, so note the
+  // seat it was sitting in: render() rebuilds every card, and focus would
+  // otherwise fall to <body> and strand a keyboard reader at the top.
+  const seat = showEmbers
+    ? [...document.querySelectorAll('#cards .ember-btn')].indexOf(btn)
+    : -1;
+  const lit=toggleEmber(num); save();
   btn.classList.toggle('lit',lit); btn.textContent=lit?'☽':'☾';
   btn.setAttribute('aria-pressed',lit); btn.setAttribute('aria-label',(lit?'Kindled':'Kindle')+' entry #'+num);
-  if(showEmbers) render();
+  if(showEmbers){
+    render();
+    // Hand focus to whichever card took that seat — or the last one, if the
+    // reader just let go of the entry at the end of the list. With no embers
+    // left there is no card to hold it, so fall back to the button that opened
+    // the view.
+    const left=[...document.querySelectorAll('#cards .ember-btn')];
+    (left[Math.min(seat,left.length-1)] || document.getElementById('btn-embers')).focus();
+  }
 });
 
 // Pocket Embers
