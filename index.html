@@ -153,7 +153,12 @@ button { cursor:pointer; border:none; border-radius:var(--r); font-family:Georgi
 }
 #sp-close {
   position:sticky; float:right; top:0;
-  background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;
+  border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;
+  /* The ✕ stays pinned while a long Living Scroll scrolls past underneath it,
+     so full-width lines used to run straight through the glyph. Sit it in the
+     card's own right padding instead of in the text column: the lines then
+     stop short of it and nothing is covered either way. */
+  background:none; margin-right:-21px;
 }
 #sp-close:hover { color:var(--text); }
 .sp-title { font-size:1.25rem; color:var(--gold2); margin:8px 0 12px; line-height:1.3; }
