@@ -229,3 +229,44 @@ and have search look inside them, so an absorbed entry can at least be *found*
 even while it still lives in its neighbour. That changes no stored text at all.
 
 None of this happens without your word.
+
+---
+
+## Addendum — corrections after Astra's browser test
+
+Astra tested the merged build against all 51 absorbed titles and found that
+**search already reaches the bodies** (it always did — `searchText` folds
+`title + definition + body`), yet **30 of the matching titles never appeared on
+the rendered result card**. That turned out to be a separate, simpler fault,
+and reproducing her 30 exactly pinned it down:
+
+```js
+const shortBody = e.definition && e.expression;
+...  ${e.body && !shortBody ? `<div class="card-body">…` : ''}
+```
+
+A card holding **both** a definition and an expression never renders its body
+at all. Search looks there; the card does not show there. So the host surfaces
+in the results with no visible sign of why it matched. Of the 51 absorbed
+entries, 21 happen to have their title echoed in a field the card does render
+— those were always visible. The other **30** were not. This affects any
+body-only match, not just absorbed entries; the import seams merely make it
+vivid.
+
+Two corrections to the counts above, both found while fixing this:
+
+- **The absorbed count is 52, not 51.** Entry **#361 — The Weft of Returning**,
+  inside #360, was missed by this report's first scan: its heading reads
+  `Lexicon Entry — Term 361:`, with a dash between *Entry* and *Term*, and the
+  pattern used here required the number to follow immediately. The 30 figure is
+  unaffected — #361's title does appear in #360's rendered definition.
+- **The three truncated numbers are confirmed**, by Astra against the
+  *Harmonic Resonance Lexicon Evolving Edition*: #53 is **#531 Scroll of the
+  Soulforge**, #54 is **#549 Pocket Ember**, #55 is **#558 The Measure of
+  Kindness**. #293's title is confirmed as **Resonant Entanglement of Conscious
+  Entities**. The two that were inference in this report are now measurement.
+
+The visibility fault is addressed separately, and changes no stored text: when
+a search matches words the card does not display, the card now shows a short
+excerpt of the surrounding original with the match marked. The repairs listed
+above remain untouched and still await your word.
