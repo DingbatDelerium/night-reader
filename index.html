@@ -209,7 +209,10 @@ body.modal-open { overflow:hidden; }
 <div id="empty" aria-live="polite">No entries found in this resonance field.</div>
 </div>
 
-<div id="spotlight" role="dialog" aria-modal="true" aria-label="Entry spotlight">
+<!-- aria-labelledby names the dialog after whichever entry is showing, so each
+     draw announces the entry itself. aria-label stays as the fallback for
+     before the first entry is rendered, when #sp-title does not exist yet. -->
+<div id="spotlight" role="dialog" aria-modal="true" aria-labelledby="sp-title" aria-label="Entry spotlight">
   <div id="sp-card">
     <button id="sp-close" aria-label="Close spotlight">✕</button>
     <div id="sp-content"></div>
@@ -273,7 +276,7 @@ function spHtml(e){
   const lit = embers.has(String(e.number));
   return `<div>
     <div><span class="card-num">#${e.number}</span> <span class="badge">${layerName(e.layer)}</span> ${colBadge(e)}</div>
-    <div class="sp-title">${esc(e.title||'')}</div>
+    <div class="sp-title" id="sp-title">${esc(e.title||'')}</div>
     ${e.definition?`<div class="sp-def">"${esc(e.definition)}"</div>`:''}    ${e.expression?`<div class="sp-expr">Expression: ${esc(e.expression)}</div>`:''}    ${e.body?`<div class="sp-body">${esc(e.body)}</div>`:''}
   </div>`;
 }
